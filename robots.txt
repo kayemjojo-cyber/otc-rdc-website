@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /telechargements/
+
+Sitemap: https://otc-rdc.com/sitemap.xml

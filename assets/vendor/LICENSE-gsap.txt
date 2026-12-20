@@ -1,0 +1,5 @@
+GSAP (GreenSock Animation Platform) 3.15.1
+Copyright 2026, GreenSock. All rights reserved.
+Licence: GSAP Standard 'No Charge' License, https://gsap.com/standard-license
+GSAP, including ScrollTrigger and SplitText, is free to use, also on commercial sites (since GSAP 3.13).
+The licence notice is also kept at the top of each .min.js file.

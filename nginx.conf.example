@@ -1,0 +1,45 @@
+# otc-rdc.com : équivalent nginx de .htaccess (à intégrer dans le bloc server { } par l'hébergeur)
+
+server {
+    listen 80;
+    server_name otc-rdc.com www.otc-rdc.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name otc-rdc.com www.otc-rdc.com;
+    # ssl_certificate ... ; ssl_certificate_key ... ;  (Let's Encrypt / certificat de l'hébergeur)
+    root /var/www/otc-rdc.com;   # dossier où le paquet est décompressé
+    index index.html index.php;
+    error_page 404 /404.html;
+
+    # anciens dossiers conservés tels quels (photos, téléchargements HaySight : dl.php doit rester servi par PHP)
+    location ^~ /gallery/ { try_files $uri =404; }
+    location ^~ /telechargements/ { try_files $uri $uri/ =404; location ~ \.php$ { include fastcgi_params; fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name; fastcgi_pass unix:/run/php/php-fpm.sock; } }
+
+    # anciennes pages -> sections de la nouvelle page
+    location ~* ^/about-us(/|\.html?|\.php)?$ { return 301 /#apropos; }
+    location ~* ^/our-services(/|\.html?|\.php)?$ { return 301 /#services; }
+    location ~* ^/materiel(/|\.html?|\.php)?$ { return 301 /#materiel; }
+    location ~* ^/audits(/|\.html?|\.php)?$ { return 301 /#audits; }
+    location ~* ^/formations(/|\.html?|\.php)?$ { return 301 /#formations; }
+    location ~* ^/nos-logiciels(/|\.html?|\.php)?$ { return 301 /#logiciels; }
+    location ~* ^/contact-us(/|\.html?|\.php)?$ { return 301 /#contact; }
+    location ~* ^/Demander-un-devis(/|\.html?|\.php)?$ { return 301 /#contact; }
+    location ~* ^/en/our-software(/|\.html?|\.php)?$ { return 301 /?lang=en#logiciels; }
+    location ~* ^/en(/|\.html?|\.php)?$ { return 301 /?lang=en; }
+    location ~* ^/en/.+$ { return 301 /?lang=en; }
+
+    location / { try_files $uri $uri/ =404; }
+
+    location = /index.html { add_header Cache-Control "no-cache"; }
+    location ~* \.(css|js)$ { expires 30d; }
+    location ~* \.(webp|jpg|jpeg|png|svg|ico|mp4|webm)$ { expires 30d; }
+    location ~* \.woff2$ { expires 1y; }
+
+    gzip on;
+    gzip_types text/css application/javascript image/svg+xml application/json text/xml application/manifest+json;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+}
